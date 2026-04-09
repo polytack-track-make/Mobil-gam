@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050510" />
+
+  <title>Blitz Arena</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050510;
+      font-family: Arial, sans-serif;
+    }
+
+    #game-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      /* Crisp rendering for pixel art fallback */
+      image-rendering: auto;
+    }
+
+    /* Loading screen (shown before JS loads) */
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: #050510;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      z-index: 9999;
+      transition: opacity 0.5s;
+    }
+
+    #loading h1 {
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-shadow: 0 0 30px #4488ff;
+      margin-bottom: 20px;
+    }
+
+    #loading-bar-wrap {
+      width: 280px;
+      height: 6px;
+      background: #1a1a3a;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    #loading-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #1166ff, #00ffcc);
+      border-radius: 3px;
+      width: 0%;
+      transition: width 0.4s;
+      animation: loadPulse 1.5s infinite;
+    }
+
+    @keyframes loadPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    #loading p {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #556677;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Shown before JS bundle loads -->
+  <div id="loading">
+    <h1>BLITZ ARENA</h1>
+    <div id="loading-bar-wrap">
+      <div id="loading-bar"></div>
+    </div>
+    <p>LOADING...</p>
+  </div>
+
+  <div id="game-container"></div>
+
+  <script>
+    // Animate the pre-JS loading bar
+    let progress = 0;
+    const bar = document.getElementById('loading-bar');
+    const interval = setInterval(() => {
+      progress = Math.min(progress + Math.random() * 12, 85);
+      bar.style.width = progress + '%';
+    }, 150);
+
+    // Once the game script loads and runs, hide this overlay
+    window.__hideLoader = function () {
+      clearInterval(interval);
+      bar.style.width = '100%';
+      setTimeout(() => {
+        const loader = document.getElementById('loading');
+        if (loader) {
+          loader.style.opacity = '0';
+          setTimeout(() => loader.remove(), 500);
+        }
+      }, 300);
+    };
+  </script>
+
+  <script src="bundle.js"></script>
+</body>
+</html>
