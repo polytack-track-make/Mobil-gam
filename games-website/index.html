@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FreePlay Games - Unblocked Games for School</title>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --card-bg: #1a1a2e;
+      --card-hover: #252540;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --border: #2d2d4e;
+      --sidebar: #13131f;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; }
+
+    /* HEADER */
+    header {
+      background:linear-gradient(135deg,#1a0a3e 0%,#0a1628 100%);
+      border-bottom:2px solid var(--accent);
+      padding:0 24px;
+      height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:100;
+      box-shadow:0 4px 20px rgba(124,58,237,0.3);
+    }
+    .logo {
+      font-size:26px;
+      font-weight:900;
+      background:linear-gradient(135deg,#a855f7,#06b6d4);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      letter-spacing:1px;
+      text-decoration:none;
+    }
+    .logo span { color:#f59e0b; -webkit-text-fill-color:#f59e0b; }
+    .search-bar {
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,0.07);
+      border:1px solid var(--border);
+      border-radius:50px;
+      padding:8px 18px;
+      gap:8px;
+      width:320px;
+      transition:all 0.2s;
+    }
+    .search-bar:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,58,237,0.2); }
+    .search-bar input {
+      background:none;
+      border:none;
+      outline:none;
+      color:var(--text);
+      font-size:14px;
+      width:100%;
+    }
+    .search-bar input::placeholder { color:var(--text-dim); }
+    .search-icon { color:var(--text-dim); font-size:16px; }
+    .header-right { display:flex; gap:12px; align-items:center; }
+    .tag-btn {
+      background:rgba(124,58,237,0.2);
+      border:1px solid var(--accent);
+      color:#a78bfa;
+      padding:6px 16px;
+      border-radius:50px;
+      font-size:13px;
+      cursor:pointer;
+      transition:all 0.2s;
+      white-space:nowrap;
+    }
+    .tag-btn:hover { background:var(--accent); color:white; }
+
+    /* LAYOUT */
+    .layout { display:flex; min-height:calc(100vh - 64px); }
+
+    /* SIDEBAR */
+    aside {
+      width:220px;
+      flex-shrink:0;
+      background:var(--sidebar);
+      border-right:1px solid var(--border);
+      padding:20px 0;
+      position:sticky;
+      top:64px;
+      height:calc(100vh - 64px);
+      overflow-y:auto;
+    }
+    .sidebar-section { margin-bottom:8px; }
+    .sidebar-label {
+      font-size:11px;
+      font-weight:700;
+      color:var(--text-dim);
+      letter-spacing:1.5px;
+      padding:8px 20px 4px;
+      text-transform:uppercase;
+    }
+    .sidebar-item {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px 20px;
+      cursor:pointer;
+      transition:all 0.15s;
+      border-left:3px solid transparent;
+      font-size:14px;
+      color:var(--text-dim);
+      text-decoration:none;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background:rgba(124,58,237,0.12);
+      border-left-color:var(--accent);
+      color:var(--text);
+    }
+    .sidebar-item .icon { font-size:18px; width:22px; text-align:center; }
+
+    /* MAIN */
+    main { flex:1; padding:28px 28px; overflow-x:hidden; }
+
+    /* HERO BANNER */
+    .hero {
+      background:linear-gradient(135deg,#1e0a4e 0%,#0a2040 50%,#0f3d2e 100%);
+      border-radius:20px;
+      padding:40px 40px;
+      margin-bottom:36px;
+      border:1px solid rgba(124,58,237,0.3);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .hero::before {
+      content:'';
+      position:absolute;
+      top:-50%;
+      right:-10%;
+      width:400px;
+      height:400px;
+      background:radial-gradient(circle,rgba(124,58,237,0.15) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero-text h1 { font-size:36px; font-weight:900; margin-bottom:10px; }
+    .hero-text h1 span { background:linear-gradient(135deg,#a855f7,#06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-text p { color:var(--text-dim); font-size:16px; max-width:480px; line-height:1.6; }
+    .hero-stats { display:flex; gap:24px; margin-top:20px; }
+    .stat { text-align:center; }
+    .stat-num { font-size:28px; font-weight:900; color:#a855f7; }
+    .stat-label { font-size:12px; color:var(--text-dim); }
+    .hero-emoji { font-size:80px; opacity:0.6; }
+
+    /* SECTION */
+    .section { margin-bottom:40px; }
+    .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+    .section-title { font-size:20px; font-weight:800; display:flex; align-items:center; gap:10px; }
+    .section-title .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; }
+    .section-title .dot.cyan { background:var(--accent2); }
+    .section-title .dot.amber { background:var(--accent3); }
+    .see-all { color:var(--accent2); font-size:13px; text-decoration:none; cursor:pointer; transition:opacity 0.2s; }
+    .see-all:hover { opacity:0.7; }
+
+    /* GAME GRID */
+    .game-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+    .game-grid.large { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+
+    /* GAME CARD */
+    .game-card {
+      background:var(--card-bg);
+      border-radius:14px;
+      overflow:hidden;
+      cursor:pointer;
+      transition:all 0.2s;
+      border:1px solid var(--border);
+      text-decoration:none;
+      display:block;
+    }
+    .game-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.4); border-color:var(--accent); background:var(--card-hover); }
+    .game-thumb {
+      width:100%;
+      aspect-ratio:16/10;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:48px;
+      position:relative;
+      overflow:hidden;
+    }
+    .game-thumb::after {
+      content:'PLAY';
+      position:absolute;
+      inset:0;
+      background:rgba(0,0,0,0.6);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+      font-weight:900;
+      color:white;
+      letter-spacing:3px;
+      opacity:0;
+      transition:opacity 0.2s;
+    }
+    .game-card:hover .game-thumb::after { opacity:1; }
+    .game-info { padding:10px 12px 12px; }
+    .game-name { font-size:14px; font-weight:700; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .game-meta { display:flex; align-items:center; justify-content:space-between; }
+    .game-category { font-size:11px; color:var(--text-dim); }
+    .game-rating { font-size:11px; color:#f59e0b; }
+
+    /* CATEGORY PILLS */
+    .category-pills { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+    .pill {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:50px;
+      padding:8px 18px;
+      font-size:13px;
+      cursor:pointer;
+      transition:all 0.2s;
+      color:var(--text-dim);
+      white-space:nowrap;
+    }
+    .pill:hover, .pill.active { background:var(--accent); border-color:var(--accent); color:white; }
+    .pill .pill-icon { margin-right:6px; }
+
+    /* FEATURED ROW (horizontal scroll) */
+    .featured-row { display:flex; gap:16px; overflow-x:auto; padding-bottom:8px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+    .featured-card {
+      flex-shrink:0;
+      width:280px;
+      background:var(--card-bg);
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      cursor:pointer;
+      transition:all 0.2s;
+      text-decoration:none;
+      display:block;
+    }
+    .featured-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.4); border-color:var(--accent); }
+    .featured-thumb {
+      height:140px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:64px;
+      position:relative;
+      overflow:hidden;
+    }
+    .featured-thumb::after {
+      content:'PLAY NOW';
+      position:absolute;
+      inset:0;
+      background:rgba(0,0,0,0.65);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:15px;
+      font-weight:900;
+      color:white;
+      letter-spacing:3px;
+      opacity:0;
+      transition:opacity 0.2s;
+    }
+    .featured-card:hover .featured-thumb::after { opacity:1; }
+    .featured-info { padding:14px; }
+    .featured-name { font-size:16px; font-weight:800; margin-bottom:4px; }
+    .featured-desc { font-size:12px; color:var(--text-dim); line-height:1.4; }
+    .badge {
+      position:absolute;
+      top:8px;
+      left:8px;
+      background:#7c3aed;
+      color:white;
+      font-size:10px;
+      font-weight:700;
+      padding:3px 8px;
+      border-radius:50px;
+      letter-spacing:1px;
+    }
+    .badge.hot { background:#ef4444; }
+    .badge.new { background:#10b981; }
+
+    /* FOOTER */
+    footer {
+      background:var(--sidebar);
+      border-top:1px solid var(--border);
+      padding:30px 40px;
+      text-align:center;
+      color:var(--text-dim);
+      font-size:13px;
+      margin-top:40px;
+    }
+    footer strong { color:var(--text); }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      aside { display:none; }
+      .search-bar { width:200px; }
+      main { padding:16px; }
+      .hero { flex-direction:column; text-align:center; }
+      .hero-emoji { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">Free<span>Play</span></a>
+  <div class="search-bar">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search games..." oninput="filterGames(this.value)"/>
+  </div>
+  <div class="header-right">
+    <button class="tag-btn" onclick="scrollToSection('action')">&#128293; Action</button>
+    <button class="tag-btn" onclick="scrollToSection('puzzle')">&#129527; Puzzle</button>
+    <button class="tag-btn" onclick="scrollToSection('arcade')">&#127918; Arcade</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Menu</div>
+      <a class="sidebar-item active" href="#"><span class="icon">&#127968;</span> Home</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('all')"><span class="icon">&#127918;</span> All Games</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('new')"><span class="icon">&#10024;</span> New Games</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('popular')"><span class="icon">&#128293;</span> Popular</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Categories</div>
+      <a class="sidebar-item" href="#" onclick="showCategory('action')"><span class="icon">&#9876;&#65039;</span> Action</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('puzzle')"><span class="icon">&#129527;</span> Puzzle</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('arcade')"><span class="icon">&#127918;</span> Arcade</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('strategy')"><span class="icon">&#9822;&#65039;</span> Strategy</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('sports')"><span class="icon">&#9917;</span> Sports</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('racing')"><span class="icon">&#127955;</span> Racing</a>
+      <a class="sidebar-item" href="#" onclick="showCategory('2player')"><span class="icon">&#128101;</span> 2 Player</a>
+    </div>
+  </aside>
+
+  <main id="mainContent">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Play Free <span>Unblocked Games</span></h1>
+        <p>12 games, no downloads, no plugins — works on any Chromebook. Just click and play instantly!</p>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">12</div><div class="stat-label">Games</div></div>
+          <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Free</div></div>
+          <div class="stat"><div class="stat-num">&#10003;</div><div class="stat-label">Unblocked</div></div>
+        </div>
+      </div>
+      <div class="hero-emoji">&#127918;</div>
+    </div>
+
+    <!-- CATEGORY PILLS -->
+    <div class="category-pills" id="categoryPills">
+      <div class="pill active" onclick="filterCategory('all',this)"><span class="pill-icon">&#127919;</span>All Games</div>
+      <div class="pill" onclick="filterCategory('action',this)"><span class="pill-icon">&#128293;</span>Action</div>
+      <div class="pill" onclick="filterCategory('puzzle',this)"><span class="pill-icon">&#129527;</span>Puzzle</div>
+      <div class="pill" onclick="filterCategory('arcade',this)"><span class="pill-icon">&#127918;</span>Arcade</div>
+      <div class="pill" onclick="filterCategory('strategy',this)"><span class="pill-icon">&#9822;&#65039;</span>Strategy</div>
+      <div class="pill" onclick="filterCategory('2player',this)"><span class="pill-icon">&#128101;</span>2 Player</div>
+    </div>
+
+    <!-- FEATURED -->
+    <div class="section" id="featuredSection">
+      <div class="section-header">
+        <div class="section-title"><span class="dot amber"></span> Featured Games</div>
+      </div>
+      <div class="featured-row">
+        <a class="featured-card" href="games/snake.html">
+          <div class="featured-thumb" style="background:linear-gradient(135deg,#064e3b,#065f46);">
+            <span style="position:relative;z-index:1;">&#128013;</span>
+            <span class="badge hot">HOT</span>
+          </div>
+          <div class="featured-info">
+            <div class="featured-name">Snake</div>
+            <div class="featured-desc">Classic snake game — eat food, grow longer, don't hit yourself!</div>
+          </div>
+        </a>
+        <a class="featured-card" href="games/tetris.html">
+          <div class="featured-thumb" style="background:linear-gradient(135deg,#1e1b4b,#312e81);">
+            <span style="position:relative;z-index:1;">&#11035;</span>
+            <span class="badge">TOP</span>
+          </div>
+          <div class="featured-info">
+            <div class="featured-name">Tetris</div>
+            <div class="featured-desc">Stack falling blocks and clear lines as fast as you can!</div>
+          </div>
+        </a>
+        <a class="featured-card" href="games/spaceinvaders.html">
+          <div class="featured-thumb" style="background:linear-gradient(135deg,#0c0c1e,#1a1a3e);">
+            <span style="position:relative;z-index:1;">&#128125;</span>
+            <span class="badge hot">HOT</span>
+          </div>
+          <div class="featured-info">
+            <div class="featured-name">Space Invaders</div>
+            <div class="featured-desc">Blast waves of aliens before they reach the ground!</div>
+          </div>
+        </a>
+        <a class="featured-card" href="games/flappy.html">
+          <div class="featured-thumb" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">
+            <span style="position:relative;z-index:1;">&#128038;</span>
+            <span class="badge new">NEW</span>
+          </div>
+          <div class="featured-info">
+            <div class="featured-name">Flappy Bird</div>
+            <div class="featured-desc">Tap to fly through pipes — how far can you go?</div>
+          </div>
+        </a>
+        <a class="featured-card" href="games/pacman.html">
+          <div class="featured-thumb" style="background:linear-gradient(135deg,#1a1a00,#3a3a00);">
+            <span style="position:relative;z-index:1;">&#128123;</span>
+            <span class="badge">CLASSIC</span>
+          </div>
+          <div class="featured-info">
+            <div class="featured-name">Pac-Man</div>
+            <div class="featured-desc">Eat all the dots while dodging ghosts — a timeless classic!</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ALL GAMES GRID -->
+    <div class="section" id="allGamesSection">
+      <div class="section-header">
+        <div class="section-title"><span class="dot cyan"></span> All Games</div>
+        <span id="gameCount" style="font-size:13px;color:var(--text-dim);">12 games</span>
+      </div>
+      <div class="game-grid" id="gameGrid">
+
+        <a class="game-card" href="games/snake.html" data-category="arcade" data-name="snake">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#064e3b,#065f46);">&#128013;</div>
+          <div class="game-info">
+            <div class="game-name">Snake</div>
+            <div class="game-meta"><span class="game-category">Arcade</span><span class="game-rating">&#11088; 4.9</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/tetris.html" data-category="puzzle" data-name="tetris">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1e1b4b,#312e81);">&#11035;</div>
+          <div class="game-info">
+            <div class="game-name">Tetris</div>
+            <div class="game-meta"><span class="game-category">Puzzle</span><span class="game-rating">&#11088; 4.8</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/breakout.html" data-category="arcade" data-name="breakout">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#7c2d12,#9a3412);">&#128237;</div>
+          <div class="game-info">
+            <div class="game-name">Breakout</div>
+            <div class="game-meta"><span class="game-category">Arcade</span><span class="game-rating">&#11088; 4.7</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/2048.html" data-category="puzzle" data-name="2048">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#78350f,#92400e);">&#127922;</div>
+          <div class="game-info">
+            <div class="game-name">2048</div>
+            <div class="game-meta"><span class="game-category">Puzzle</span><span class="game-rating">&#11088; 4.8</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/minesweeper.html" data-category="strategy" data-name="minesweeper">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1f2937,#374151);">&#128163;</div>
+          <div class="game-info">
+            <div class="game-name">Minesweeper</div>
+            <div class="game-meta"><span class="game-category">Strategy</span><span class="game-rating">&#11088; 4.6</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/pong.html" data-category="2player" data-name="pong">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#0c0c0c,#1a1a1a);">&#9898;</div>
+          <div class="game-info">
+            <div class="game-name">Pong</div>
+            <div class="game-meta"><span class="game-category">2 Player</span><span class="game-rating">&#11088; 4.7</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/spaceinvaders.html" data-category="action" data-name="space invaders">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#0c0c1e,#1a1a3e);">&#128125;</div>
+          <div class="game-info">
+            <div class="game-name">Space Invaders</div>
+            <div class="game-meta"><span class="game-category">Action</span><span class="game-rating">&#11088; 4.9</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/flappy.html" data-category="arcade" data-name="flappy bird">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">&#128038;</div>
+          <div class="game-info">
+            <div class="game-name">Flappy Bird</div>
+            <div class="game-meta"><span class="game-category">Arcade</span><span class="game-rating">&#11088; 4.5</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/memory.html" data-category="puzzle" data-name="memory match">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#4c1d95,#5b21b6);">&#129504;</div>
+          <div class="game-info">
+            <div class="game-name">Memory Match</div>
+            <div class="game-meta"><span class="game-category">Puzzle</span><span class="game-rating">&#11088; 4.6</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/tictactoe.html" data-category="2player" data-name="tic tac toe">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#134e4a,#0f766e);">&#10062;</div>
+          <div class="game-info">
+            <div class="game-name">Tic Tac Toe</div>
+            <div class="game-meta"><span class="game-category">2 Player</span><span class="game-rating">&#11088; 4.5</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/pacman.html" data-category="arcade" data-name="pac-man pacman">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1a1a00,#3a3a00);">&#128123;</div>
+          <div class="game-info">
+            <div class="game-name">Pac-Man</div>
+            <div class="game-meta"><span class="game-category">Arcade</span><span class="game-rating">&#11088; 4.9</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="games/dino.html" data-category="action" data-name="dino run dinosaur">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1c1917,#292524);">&#129429;</div>
+          <div class="game-info">
+            <div class="game-name">Dino Run</div>
+            <div class="game-meta"><span class="game-category">Action</span><span class="game-rating">&#11088; 4.8</span></div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer>
+  <strong>FreePlay Games</strong> &mdash; Free unblocked games that work on Chromebooks &bull; No downloads &bull; No plugins required
+</footer>
+
+<script>
+  function filterGames(query) {
+    const cards = document.querySelectorAll('#gameGrid .game-card');
+    const q = query.toLowerCase();
+    let count = 0;
+    cards.forEach(card => {
+      const name = card.dataset.name || '';
+      const show = name.includes(q) || q === '';
+      card.style.display = show ? '' : 'none';
+      if (show) count++;
+    });
+    document.getElementById('gameCount').textContent = count + ' games';
+  }
+
+  function filterCategory(cat, el) {
+    document.querySelectorAll('.category-pills .pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    const cards = document.querySelectorAll('#gameGrid .game-card');
+    let count = 0;
+    cards.forEach(card => {
+      const show = cat === 'all' || card.dataset.category === cat;
+      card.style.display = show ? '' : 'none';
+      if (show) count++;
+    });
+    document.getElementById('gameCount').textContent = count + ' games';
+    const feat = document.getElementById('featuredSection');
+    if (cat !== 'all') feat.style.display = 'none';
+    else feat.style.display = '';
+  }
+
+  function scrollToSection(id) {
+    document.getElementById('allGamesSection').scrollIntoView({behavior:'smooth'});
+  }
+
+  function showCategory(cat) {
+    const pills = document.querySelectorAll('.category-pills .pill');
+    pills.forEach(p => {
+      if (p.textContent.toLowerCase().includes(cat) || (cat === 'all' && p.textContent.includes('All'))) {
+        p.click();
+      }
+    });
+    document.getElementById('allGamesSection').scrollIntoView({behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

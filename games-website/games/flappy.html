@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flappy Bird - FreePlay Games</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+    .top-bar{width:100%;background:#13131f;border-bottom:2px solid #7c3aed;padding:12px 20px;display:flex;align-items:center;gap:16px;}
+    .back-btn{background:rgba(124,58,237,0.2);border:1px solid #7c3aed;color:#a78bfa;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;}
+    .game-title{font-size:20px;font-weight:800;}
+    .game-area{display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:14px;}
+    .canvas-wrap{position:relative;}
+    canvas{border-radius:12px;border:2px solid #2d2d4e;display:block;cursor:pointer;}
+    .hint{font-size:12px;color:#64748b;text-align:center;}
+    .tap-btn{background:linear-gradient(135deg,#0ea5e9,#0284c7);border:none;color:white;padding:14px 48px;border-radius:50px;font-size:18px;font-weight:700;cursor:pointer;margin-top:4px;}
+    .tap-btn:active{opacity:0.7;}
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a class="back-btn" href="../index.html">&#8592; Back</a>
+  <span class="game-title">&#128038; Flappy Bird</span>
+</div>
+<div class="game-area">
+  <div class="canvas-wrap">
+    <canvas id="c" width="360" height="500"></canvas>
+  </div>
+  <div class="hint">Click, Tap or press Space to flap!</div>
+  <button class="tap-btn" id="tapBtn" onclick="flap()">&#9650; FLAP</button>
+</div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height;
+const GAP=150,PIPE_W=60,PIPE_SPEED=3;
+let bird,pipes,score,best=0,state='start',frameCount=0;
+
+function init(){
+  bird={x:80,y:H/2,vy:0,r:18};
+  pipes=[{x:W+100,gap:Math.random()*(H-240)+120}];
+  score=0; frameCount=0;
+  state='playing';
+  if(!loopRunning) {loopRunning=true;requestAnimationFrame(loop);}
+}
+
+let loopRunning=false;
+function loop(){
+  update(); draw();
+  requestAnimationFrame(loop);
+}
+
+function update(){
+  if(state==='playing'){
+    bird.vy+=0.5; bird.y+=bird.vy;
+    frameCount++;
+    // pipes
+    if(frameCount%90===0) pipes.push({x:W+20,gap:Math.random()*(H-260)+130});
+    pipes.forEach(p=>p.x-=PIPE_SPEED);
+    pipes=pipes.filter(p=>p.x>-PIPE_W-10);
+    // score
+    pipes.forEach(p=>{
+      if(!p.scored&&p.x+PIPE_W<bird.x){p.scored=true;score++;if(score>best)best=score;}
+    });
+    // collision
+    if(bird.y-bird.r<0||bird.y+bird.r>H) die();
+    pipes.forEach(p=>{
+      if(bird.x+bird.r>p.x&&bird.x-bird.r<p.x+PIPE_W){
+        if(bird.y-bird.r<p.gap-GAP/2||bird.y+bird.r>p.gap+GAP/2) die();
+      }
+    });
+  }
+}
+
+function die(){state='dead';}
+
+function flap(){
+  if(state==='start'||state==='dead') init();
+  else if(state==='playing') bird.vy=-9;
+}
+
+function draw(){
+  // sky gradient
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#0ea5e9'); sky.addColorStop(1,'#0369a1');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+
+  // clouds
+  ctx.fillStyle='rgba(255,255,255,0.7)';
+  [[60,80,50,20],[200,60,40,16],[300,100,60,22]].forEach(([x,y,w,h])=>{
+    ctx.beginPath(); ctx.ellipse(x,y,w,h,0,0,Math.PI*2); ctx.fill();
+  });
+
+  // pipes
+  pipes.forEach(p=>{
+    const topH=p.gap-GAP/2, botY=p.gap+GAP/2;
+    // top pipe
+    const pg=ctx.createLinearGradient(p.x,0,p.x+PIPE_W,0);
+    pg.addColorStop(0,'#15803d'); pg.addColorStop(0.5,'#22c55e'); pg.addColorStop(1,'#15803d');
+    ctx.fillStyle=pg;
+    ctx.fillRect(p.x,0,PIPE_W,topH);
+    ctx.fillRect(p.x-6,topH-28,PIPE_W+12,28);
+    // bottom pipe
+    ctx.fillRect(p.x,botY,PIPE_W,H-botY);
+    ctx.fillRect(p.x-6,botY,PIPE_W+12,28);
+    // pipe shine
+    ctx.fillStyle='rgba(255,255,255,0.15)';
+    ctx.fillRect(p.x+6,0,10,topH);
+    ctx.fillRect(p.x+6,botY,10,H-botY);
+  });
+
+  // ground
+  ctx.fillStyle='#92400e'; ctx.fillRect(0,H-30,W,30);
+  ctx.fillStyle='#a16207';
+  for(let i=0;i<W;i+=40) ctx.fillRect(i,H-30,20,8);
+
+  // bird
+  const angle=Math.max(-0.4,Math.min(Math.PI/3,bird.vy*0.06));
+  ctx.save();
+  ctx.translate(bird.x,bird.y);
+  ctx.rotate(angle);
+  // body
+  ctx.fillStyle='#fbbf24';
+  ctx.beginPath(); ctx.ellipse(0,0,bird.r,bird.r*0.85,0,0,Math.PI*2); ctx.fill();
+  // wing
+  ctx.fillStyle='#f59e0b';
+  ctx.beginPath(); ctx.ellipse(-4,4,9,6,0.4,0,Math.PI*2); ctx.fill();
+  // eye
+  ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(7,-4,5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#1e1b4b'; ctx.beginPath(); ctx.arc(8,-4,3,0,Math.PI*2); ctx.fill();
+  // beak
+  ctx.fillStyle='#f97316';
+  ctx.beginPath(); ctx.moveTo(14,-2); ctx.lineTo(20,1); ctx.lineTo(14,4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // score
+  ctx.fillStyle='white';
+  ctx.font='bold 36px Segoe UI';
+  ctx.textAlign='center';
+  ctx.shadowColor='rgba(0,0,0,0.5)'; ctx.shadowBlur=6;
+  if(state==='playing'||state==='dead') ctx.fillText(score,W/2,60);
+  ctx.shadowBlur=0;
+
+  // overlay text
+  if(state==='start'){
+    ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='white'; ctx.font='bold 36px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('&#128038; Flappy Bird',W/2,180);
+    ctx.font='18px Segoe UI'; ctx.fillStyle='#bfdbfe';
+    ctx.fillText('Tap or click to start!',W/2,220);
+  }
+  if(state==='dead'){
+    ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='white'; ctx.font='bold 32px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('Game Over!',W/2,H/2-30);
+    ctx.font='20px Segoe UI'; ctx.fillStyle='#fde68a';
+    ctx.fillText('Score: '+score+' | Best: '+best,W/2,H/2+10);
+    ctx.font='16px Segoe UI'; ctx.fillStyle='#bfdbfe';
+    ctx.fillText('Tap to play again',W/2,H/2+50);
+  }
+}
+
+canvas.addEventListener('click',flap);
+document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();flap();}});
+document.addEventListener('touchstart',e=>{e.preventDefault();flap();},{passive:false});
+
+draw();
+</script>
+</body>
+</html>

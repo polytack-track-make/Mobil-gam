@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic Tac Toe - FreePlay Games</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+    .top-bar{width:100%;background:#13131f;border-bottom:2px solid #7c3aed;padding:12px 20px;display:flex;align-items:center;gap:16px;}
+    .back-btn{background:rgba(124,58,237,0.2);border:1px solid #7c3aed;color:#a78bfa;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;}
+    .game-title{font-size:20px;font-weight:800;}
+    .game-area{display:flex;flex-direction:column;align-items:center;padding:32px 16px;gap:20px;}
+    .mode-row{display:flex;gap:12px;}
+    .mode-btn{background:#1a1a2e;border:1px solid #2d2d4e;color:#94a3b8;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.15s;}
+    .mode-btn.active{background:#0f766e;border-color:#0f766e;color:white;}
+    .turn-indicator{font-size:18px;font-weight:700;padding:10px 24px;background:#1a1a2e;border-radius:50px;border:2px solid #0f766e;min-width:200px;text-align:center;}
+    .score-row{display:flex;gap:16px;}
+    .score-box{background:#1a1a2e;border:1px solid #2d2d4e;border-radius:12px;padding:12px 20px;text-align:center;min-width:80px;}
+    .score-label{font-size:11px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+    .score-val{font-size:26px;font-weight:900;}
+    .x-score{color:#06b6d4;} .o-score{color:#f97316;} .draw-score{color:#94a3b8;}
+    #board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    .cell{width:110px;height:110px;border-radius:16px;background:#1a1a2e;border:2px solid #2d2d4e;display:flex;align-items:center;justify-content:center;font-size:56px;cursor:pointer;transition:all 0.15s;user-select:none;}
+    .cell:hover:not(.taken){background:#252540;border-color:#0f766e;transform:scale(1.04);}
+    .cell.taken{cursor:default;}
+    .cell.win{background:#1a3a1a;border-color:#22c55e;animation:pulse 0.5s ease;}
+    @keyframes pulse{0%{transform:scale(1.1);}100%{transform:scale(1);}}
+    .btn{background:linear-gradient(135deg,#0f766e,#134e4a);border:none;color:white;padding:10px 28px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;}
+    .btn:hover{opacity:0.85;}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:10;}
+    .overlay h2{font-size:40px;}
+    .play-btn{background:linear-gradient(135deg,#0f766e,#06b6d4);border:none;color:white;padding:14px 36px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;}
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a class="back-btn" href="../index.html">&#8592; Back</a>
+  <span class="game-title">&#10062; Tic Tac Toe</span>
+</div>
+<div class="game-area">
+  <div class="mode-row">
+    <button class="mode-btn active" onclick="setMode('ai',this)">vs Computer</button>
+    <button class="mode-btn" onclick="setMode('2p',this)">2 Player</button>
+  </div>
+  <div class="turn-indicator" id="turnIndicator">&#10060; X's Turn</div>
+  <div id="board"></div>
+  <div class="score-row">
+    <div class="score-box"><div class="score-label">X Wins</div><div class="score-val x-score" id="xScore">0</div></div>
+    <div class="score-box"><div class="score-label">Draws</div><div class="score-val draw-score" id="dScore">0</div></div>
+    <div class="score-box"><div class="score-label">O Wins</div><div class="score-val o-score" id="oScore">0</div></div>
+  </div>
+  <button class="btn" onclick="newGame()">New Game</button>
+</div>
+<div class="overlay" id="overlay">
+  <h2 id="overlayTitle">Draw!</h2>
+  <button class="play-btn" onclick="newGame();document.getElementById('overlay').style.display='none'">PLAY AGAIN</button>
+</div>
+<script>
+let board,turn,gameActive,mode='ai',xWins=0,oWins=0,draws=0;
+const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function setMode(m,btn){
+  mode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  newGame();
+}
+
+function newGame(){
+  board=Array(9).fill(''); turn='X'; gameActive=true;
+  updateIndicator(); renderBoard();
+  if(mode==='ai'&&turn==='O') setTimeout(aiMove,400);
+}
+
+function renderBoard(){
+  const boardEl=document.getElementById('board');
+  boardEl.innerHTML='';
+  board.forEach((v,i)=>{
+    const cell=document.createElement('div');
+    cell.className='cell'+(v?' taken':'');
+    cell.style.color=v==='X'?'#06b6d4':'#f97316';
+    cell.innerHTML=v==='X'?'&#10060;':v==='O'?'&#11093;':'';
+    cell.addEventListener('click',()=>play(i));
+    boardEl.appendChild(cell);
+  });
+}
+
+function play(i){
+  if(!gameActive||board[i]||!isHumanTurn()) return;
+  board[i]=turn;
+  const won=checkWin();
+  renderBoard();
+  if(won){highlight(won);endGame(turn+' Wins!');return;}
+  if(board.every(v=>v)){endGame('Draw!');return;}
+  turn=turn==='X'?'O':'X';
+  updateIndicator();
+  if(mode==='ai'&&turn==='O') setTimeout(aiMove,400);
+}
+
+function isHumanTurn(){
+  return mode==='2p'||(mode==='ai'&&turn==='X');
+}
+
+function aiMove(){
+  if(!gameActive) return;
+  const best=minimax(board,'O');
+  board[best.idx]='O';
+  const won=checkWin();
+  renderBoard();
+  if(won){highlight(won);endGame('O Wins!');return;}
+  if(board.every(v=>v)){endGame('Draw!');return;}
+  turn='X'; updateIndicator();
+}
+
+function minimax(b,player){
+  const won=checkWinOn(b);
+  if(won==='O') return{score:10};
+  if(won==='X') return{score:-10};
+  if(b.every(v=>v)) return{score:0};
+  const opp=player==='O'?'X':'O';
+  let best=player==='O'?{score:-Infinity}:{score:Infinity};
+  b.forEach((v,i)=>{
+    if(v) return;
+    b[i]=player;
+    const res=minimax(b,opp);
+    b[i]='';
+    if(player==='O'){if(res.score>best.score){best={score:res.score,idx:i};}}
+    else{if(res.score<best.score){best={score:res.score,idx:i};}}
+  });
+  return best;
+}
+
+function checkWin(){
+  return WINS.find(([a,b,c])=>board[a]&&board[a]===board[b]&&board[b]===board[c])||null;
+}
+function checkWinOn(b){
+  const w=WINS.find(([a,bp,c])=>b[a]&&b[a]===b[bp]&&b[bp]===b[c]);
+  return w?b[w[0]]:null;
+}
+
+function highlight(combo){
+  const cells=document.querySelectorAll('.cell');
+  combo.forEach(i=>cells[i].classList.add('win'));
+}
+
+function endGame(msg){
+  gameActive=false;
+  if(msg==='X Wins!'){xWins++;document.getElementById('xScore').textContent=xWins;}
+  else if(msg==='O Wins!'){oWins++;document.getElementById('oScore').textContent=oWins;}
+  else{draws++;document.getElementById('dScore').textContent=draws;}
+  const titles={'X Wins!':'&#10060; X Wins!','O Wins!':'&#11093; O Wins!','Draw!':'&#129310; Draw!'};
+  document.getElementById('overlayTitle').innerHTML=titles[msg]||msg;
+  setTimeout(()=>document.getElementById('overlay').style.display='flex',600);
+}
+
+function updateIndicator(){
+  const el=document.getElementById('turnIndicator');
+  if(turn==='X'){el.textContent='❌ X\'s Turn';el.style.borderColor='#06b6d4';el.style.color='#06b6d4';}
+  else{el.textContent='⭕ O\'s Turn';el.style.borderColor='#f97316';el.style.color='#f97316';}
+}
+
+newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minesweeper - FreePlay Games</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+    .top-bar{width:100%;background:#13131f;border-bottom:2px solid #7c3aed;padding:12px 20px;display:flex;align-items:center;gap:16px;}
+    .back-btn{background:rgba(124,58,237,0.2);border:1px solid #7c3aed;color:#a78bfa;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;}
+    .game-title{font-size:20px;font-weight:800;}
+    .game-area{display:flex;flex-direction:column;align-items:center;padding:24px 16px;gap:16px;}
+    .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;}
+    .diff-btn{background:#1a1a2e;border:1px solid #2d2d4e;color:#94a3b8;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.15s;}
+    .diff-btn.active,.diff-btn:hover{background:#7c3aed;border-color:#7c3aed;color:white;}
+    .status-bar{display:flex;gap:20px;background:#1a1a2e;border:1px solid #2d2d4e;border-radius:12px;padding:10px 20px;align-items:center;}
+    .status-item{text-align:center;}
+    .status-label{font-size:11px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;}
+    .status-val{font-size:20px;font-weight:900;}
+    #board{display:grid;gap:3px;background:#13131f;padding:12px;border-radius:12px;border:2px solid #2d2d4e;}
+    .cell{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;cursor:pointer;background:#1e2740;border:1px solid #2d3748;transition:background 0.1s;user-select:none;}
+    .cell:hover:not(.revealed){background:#2d3a5a;}
+    .cell.revealed{background:#0d1117;border-color:#1a2030;cursor:default;}
+    .cell.flagged{background:#2d1a00;border-color:#92400e;}
+    .cell.mine{background:#3b0000;border-color:#7f1d1d;}
+    .hint{font-size:12px;color:#64748b;text-align:center;}
+    .btn{background:linear-gradient(135deg,#374151,#1f2937);border:1px solid #374151;color:white;padding:10px 20px;border-radius:8px;font-size:14px;cursor:pointer;}
+    .btn:hover{background:#4b5563;}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;}
+    .overlay h2{font-size:32px;font-weight:900;}
+    .play-btn{border:none;color:white;padding:12px 32px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;}
+    .n1{color:#60a5fa;} .n2{color:#34d399;} .n3{color:#f87171;} .n4{color:#818cf8;}
+    .n5{color:#f97316;} .n6{color:#22d3ee;} .n7{color:#a78bfa;} .n8{color:#94a3b8;}
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a class="back-btn" href="../index.html">&#8592; Back</a>
+  <span class="game-title">&#128163; Minesweeper</span>
+</div>
+<div class="game-area">
+  <div class="controls">
+    <button class="diff-btn active" onclick="setDiff(9,9,10,this)">Easy (9x9)</button>
+    <button class="diff-btn" onclick="setDiff(16,16,40,this)">Medium (16x16)</button>
+    <button class="diff-btn" onclick="setDiff(9,9,10,this); ">Hard (16x16)</button>
+    <button class="btn" onclick="newGame()">&#9654; New Game</button>
+  </div>
+  <div class="status-bar">
+    <div class="status-item"><div class="status-label">Mines Left</div><div class="status-val" id="minesLeft" style="color:#ef4444;">&#128163;</div></div>
+    <div class="status-item"><div class="status-label">Status</div><div class="status-val" id="statusEmoji">&#128578;</div></div>
+    <div class="status-item"><div class="status-label">Time</div><div class="status-val" id="timer" style="color:#f59e0b;">0</div></div>
+  </div>
+  <div id="board"></div>
+  <div class="hint">Left click to reveal &bull; Right click to flag &bull; First click is always safe!</div>
+</div>
+<div class="overlay" id="overlay">
+  <h2 id="overlayTitle">&#128163;</h2>
+  <p style="color:#94a3b8;" id="overlayMsg"></p>
+  <button class="play-btn" id="overlayBtn" onclick="newGame();document.getElementById('overlay').style.display='none'">PLAY AGAIN</button>
+</div>
+<script>
+let ROWS=9,COLS=9,MINES=10;
+let board,revealed,flagged,firstClick,gameActive,timerInterval,seconds,minesLeft;
+
+function setDiff(r,c,m,btn){
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ROWS=r; COLS=c; MINES=m;
+  newGame();
+}
+
+function newGame(){
+  clearInterval(timerInterval); seconds=0;
+  document.getElementById('timer').textContent='0';
+  document.getElementById('statusEmoji').textContent='&#128578;';
+  board=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+  revealed=Array.from({length:ROWS},()=>Array(COLS).fill(false));
+  flagged=Array.from({length:ROWS},()=>Array(COLS).fill(false));
+  firstClick=true; gameActive=true; minesLeft=MINES;
+  updateMinesLeft();
+  renderBoard();
+}
+
+function plantMines(safeR,safeC){
+  let placed=0;
+  while(placed<MINES){
+    const r=Math.floor(Math.random()*ROWS), c=Math.floor(Math.random()*COLS);
+    if(board[r][c]===-1||Math.abs(r-safeR)<=1&&Math.abs(c-safeC)<=1) continue;
+    board[r][c]=-1; placed++;
+  }
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(board[r][c]===-1) continue;
+    let cnt=0;
+    for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+      if(r+dr>=0&&r+dr<ROWS&&c+dc>=0&&c+dc<COLS&&board[r+dr][c+dc]===-1) cnt++;
+    }
+    board[r][c]=cnt;
+  }
+}
+
+function reveal(r,c){
+  if(!gameActive||r<0||r>=ROWS||c<0||c>=COLS||revealed[r][c]||flagged[r][c]) return;
+  if(firstClick){
+    firstClick=false; plantMines(r,c);
+    timerInterval=setInterval(()=>{seconds++;document.getElementById('timer').textContent=seconds;},1000);
+  }
+  revealed[r][c]=true;
+  if(board[r][c]===-1){boom(r,c);return;}
+  if(board[r][c]===0) for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++) reveal(r+dr,c+dc);
+  checkWin();
+  renderBoard();
+}
+
+function flag(r,c){
+  if(!gameActive||revealed[r][c]) return;
+  flagged[r][c]=!flagged[r][c];
+  minesLeft+=flagged[r][c]?-1:1;
+  updateMinesLeft(); renderBoard();
+}
+
+function boom(r,c){
+  clearInterval(timerInterval); gameActive=false;
+  document.getElementById('statusEmoji').textContent='&#128128;';
+  for(let i=0;i<ROWS;i++) for(let j=0;j<COLS;j++) if(board[i][j]===-1) revealed[i][j]=true;
+  renderBoard();
+  const ov=document.getElementById('overlay');
+  document.getElementById('overlayTitle').innerHTML='&#128128; BOOM!';
+  document.getElementById('overlayMsg').textContent='You hit a mine! Better luck next time.';
+  document.getElementById('overlayBtn').style.background='linear-gradient(135deg,#ef4444,#dc2626)';
+  ov.style.display='flex';
+}
+
+function checkWin(){
+  let unrev=0;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(!revealed[r][c]) unrev++;
+  if(unrev===MINES){
+    clearInterval(timerInterval); gameActive=false;
+    document.getElementById('statusEmoji').textContent='&#127881;';
+    const ov=document.getElementById('overlay');
+    document.getElementById('overlayTitle').innerHTML='&#127881; You Win!';
+    document.getElementById('overlayMsg').textContent='Cleared in '+seconds+' seconds!';
+    document.getElementById('overlayBtn').style.background='linear-gradient(135deg,#10b981,#059669)';
+    ov.style.display='flex';
+  }
+}
+
+function updateMinesLeft(){document.getElementById('minesLeft').textContent='&#128163; '+minesLeft;}
+
+const NUM_COLORS=['','n1','n2','n3','n4','n5','n6','n7','n8'];
+function renderBoard(){
+  const boardEl=document.getElementById('board');
+  boardEl.style.gridTemplateColumns=`repeat(${COLS},36px)`;
+  boardEl.innerHTML='';
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const cell=document.createElement('div');
+    cell.className='cell';
+    const rv=revealed[r][c], fg=flagged[r][c], val=board[r][c];
+    if(rv){
+      cell.classList.add('revealed');
+      if(val===-1){cell.classList.add('mine');cell.textContent='&#128163;';}
+      else if(val>0){cell.textContent=val;cell.classList.add(NUM_COLORS[val]);}
+    } else if(fg){
+      cell.classList.add('flagged'); cell.textContent='&#128681;';
+    }
+    cell.addEventListener('click',()=>reveal(r,c));
+    cell.addEventListener('contextmenu',e=>{e.preventDefault();flag(r,c);});
+    boardEl.appendChild(cell);
+  }
+}
+
+newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tetris - FreePlay Games</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+    .top-bar{width:100%;background:#13131f;border-bottom:2px solid #7c3aed;padding:12px 20px;display:flex;align-items:center;gap:16px;}
+    .back-btn{background:rgba(124,58,237,0.2);border:1px solid #7c3aed;color:#a78bfa;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;}
+    .game-title{font-size:20px;font-weight:800;}
+    .game-area{display:flex;align-items:flex-start;padding:24px 16px;gap:20px;flex-wrap:wrap;justify-content:center;}
+    canvas{border-radius:8px;border:2px solid #2d2d4e;display:block;}
+    .sidebar{display:flex;flex-direction:column;gap:16px;min-width:130px;}
+    .panel{background:#1a1a2e;border:1px solid #2d2d4e;border-radius:12px;padding:14px;text-align:center;}
+    .panel-label{font-size:11px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+    .panel-val{font-size:26px;font-weight:900;color:#a855f7;}
+    .panel-val.lines{color:#06b6d4;}
+    .panel-val.level{color:#f59e0b;}
+    #nextCanvas{border-radius:8px;border:1px solid #2d2d4e;}
+    .btn{background:linear-gradient(135deg,#7c3aed,#5b21b6);border:none;color:white;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-top:4px;}
+    .btn:hover{opacity:0.85;}
+    .hint{font-size:12px;color:#64748b;text-align:center;padding:0 16px 16px;}
+    .overlay{position:absolute;inset:0;background:rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:6px;}
+    .overlay h2{font-size:26px;font-weight:900;}
+    .play-btn{background:linear-gradient(135deg,#7c3aed,#06b6d4);border:none;color:white;padding:12px 32px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;}
+    .canvas-wrap{position:relative;}
+    .ctrl-row{display:flex;gap:8px;justify-content:center;}
+    .ctrl-btn{width:52px;height:52px;background:#1a1a2e;border:1px solid #2d2d4e;border-radius:10px;color:#e2e8f0;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+    .ctrl-btn:active{background:#7c3aed;}
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a class="back-btn" href="../index.html">&#8592; Back</a>
+  <span class="game-title">&#11035; Tetris</span>
+</div>
+<div class="game-area">
+  <div class="canvas-wrap">
+    <canvas id="c" width="240" height="480"></canvas>
+    <div class="overlay" id="overlay">
+      <h2>&#11035; Tetris</h2>
+      <p style="color:#94a3b8">Arrow keys to move &bull; Up to rotate</p>
+      <button class="play-btn" onclick="startGame()">PLAY</button>
+    </div>
+  </div>
+  <div class="sidebar">
+    <div class="panel"><div class="panel-label">Score</div><div class="panel-val" id="score">0</div></div>
+    <div class="panel"><div class="panel-label">Lines</div><div class="panel-val lines" id="lines">0</div></div>
+    <div class="panel"><div class="panel-label">Level</div><div class="panel-val level" id="level">1</div></div>
+    <div class="panel">
+      <div class="panel-label">Next</div>
+      <canvas id="nextCanvas" width="100" height="100"></canvas>
+    </div>
+    <button class="btn" onclick="startGame()">Restart</button>
+  </div>
+</div>
+<div class="hint">&#8592;&#8594; Move &bull; &#8593; Rotate &bull; &#8595; Soft Drop &bull; Space Hard Drop</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:0 16px 24px;align-items:center;">
+  <div class="ctrl-row"><button class="ctrl-btn" onclick="rotate()">&#8635;</button></div>
+  <div class="ctrl-row">
+    <button class="ctrl-btn" onclick="move(-1)">&#8592;</button>
+    <button class="ctrl-btn" onclick="drop()">&#8595;</button>
+    <button class="ctrl-btn" onclick="move(1)">&#8594;</button>
+  </div>
+  <div class="ctrl-row"><button class="ctrl-btn" onclick="hardDrop()">&#9660;&#9660;</button></div>
+</div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const NC=document.getElementById('nextCanvas'),nctx=NC.getContext('2d');
+const COLS=10,ROWS=20,SZ=24;
+const COLORS=['','#06b6d4','#f59e0b','#8b5cf6','#10b981','#ef4444','#f97316','#3b82f6'];
+const PIECES=[
+  [[1,1,1,1]],
+  [[2,2],[2,2]],
+  [[0,3,0],[3,3,3]],
+  [[4,0],[4,0],[4,4]],
+  [[0,5],[0,5],[5,5]],
+  [[6,6,0],[0,6,6]],
+  [[0,7,7],[7,7,0]]
+];
+let board,cur,next,pos,score,lines,level,loop,running=false,lockTimer;
+
+function newBoard(){return Array.from({length:ROWS},()=>Array(COLS).fill(0));}
+function newPiece(){return JSON.parse(JSON.stringify(PIECES[Math.floor(Math.random()*PIECES.length)]));}
+
+function startGame(){
+  document.getElementById('overlay').style.display='none';
+  board=newBoard(); score=0; lines=0; level=1;
+  next=newPiece(); spawnPiece(); running=true;
+  clearInterval(loop); loop=setInterval(tick,speed());
+  updateUI();
+}
+
+function speed(){return Math.max(100,800-level*70);}
+
+function spawnPiece(){
+  cur=next; next=newPiece();
+  pos={x:Math.floor(COLS/2)-Math.floor(cur[0].length/2),y:0};
+  if(collide(pos.x,pos.y,cur)){gameOver();}
+  drawNext();
+}
+
+function rotate(){
+  const r=cur[0].map((_,i)=>cur.map(row=>row[i]).reverse());
+  if(!collide(pos.x,pos.y,r)) cur=r;
+  draw();
+}
+
+function move(dx){
+  if(!collide(pos.x+dx,pos.y,cur)) pos.x+=dx;
+  draw();
+}
+
+function drop(){
+  if(!collide(pos.x,pos.y+1,cur)) pos.y++;
+  else lock();
+  draw();
+}
+
+function hardDrop(){
+  while(!collide(pos.x,pos.y+1,cur)) pos.y++;
+  lock();
+}
+
+function tick(){
+  if(!running) return;
+  if(!collide(pos.x,pos.y+1,cur)) pos.y++;
+  else lock();
+  draw();
+}
+
+function collide(x,y,piece){
+  for(let r=0;r<piece.length;r++)
+    for(let c=0;c<piece[r].length;c++)
+      if(piece[r][c]&&(y+r>=ROWS||x+c<0||x+c>=COLS||board[y+r]?.[x+c]))
+        return true;
+  return false;
+}
+
+function lock(){
+  cur.forEach((row,r)=>row.forEach((v,c)=>{if(v) board[pos.y+r][pos.x+c]=v;}));
+  clearLines(); spawnPiece();
+}
+
+function clearLines(){
+  let cleared=0;
+  for(let r=ROWS-1;r>=0;){
+    if(board[r].every(v=>v)){board.splice(r,1);board.unshift(Array(COLS).fill(0));cleared++;} else r--;
+  }
+  if(cleared){
+    const pts=[0,100,300,500,800];
+    score+=pts[cleared]*level; lines+=cleared;
+    level=Math.floor(lines/10)+1;
+    clearInterval(loop); loop=setInterval(tick,speed());
+    updateUI();
+  }
+}
+
+function gameOver(){
+  clearInterval(loop); running=false;
+  const ov=document.getElementById('overlay');
+  ov.innerHTML=`<h2 style="color:#ef4444">Game Over!</h2><p style="color:#94a3b8">Score: <strong style="color:#f59e0b">${score}</strong></p><button class="play-btn" onclick="startGame()">PLAY AGAIN</button>`;
+  ov.style.display='flex';
+}
+
+function updateUI(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('lines').textContent=lines;
+  document.getElementById('level').textContent=level;
+}
+
+function drawBlock(x,y,color,context,sz){
+  context.fillStyle=color;
+  context.fillRect(x*sz+1,y*sz+1,sz-2,sz-2);
+  context.fillStyle='rgba(255,255,255,0.2)';
+  context.fillRect(x*sz+1,y*sz+1,sz-2,4);
+}
+
+function drawNext(){
+  nctx.fillStyle='#0d0d1a'; nctx.fillRect(0,0,100,100);
+  const sz=18, ox=Math.floor((100/sz-next[0].length)/2), oy=Math.floor((100/sz-next.length)/2);
+  next.forEach((row,r)=>row.forEach((v,c)=>{if(v) drawBlock(ox+c,oy+r,COLORS[v],nctx,sz);}));
+}
+
+function draw(){
+  ctx.fillStyle='#0a0a14'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+  for(let c=0;c<=COLS;c++){ctx.beginPath();ctx.moveTo(c*SZ,0);ctx.lineTo(c*SZ,ROWS*SZ);ctx.stroke();}
+  for(let r=0;r<=ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*SZ);ctx.lineTo(COLS*SZ,r*SZ);ctx.stroke();}
+  // board
+  board.forEach((row,r)=>row.forEach((v,c)=>{if(v) drawBlock(c,r,COLORS[v],ctx,SZ);}));
+  // ghost
+  if(cur){
+    let gy=pos.y;
+    while(!collide(pos.x,gy+1,cur)) gy++;
+    cur.forEach((row,r)=>row.forEach((v,c)=>{
+      if(v){ctx.fillStyle='rgba(255,255,255,0.1)';ctx.fillRect((pos.x+c)*SZ+1,(gy+r)*SZ+1,SZ-2,SZ-2);}
+    }));
+    cur.forEach((row,r)=>row.forEach((v,c)=>{if(v) drawBlock(pos.x+c,pos.y+r,COLORS[v],ctx,SZ);}));
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  if(!running) return;
+  if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}
+  if(e.key==='ArrowRight'){e.preventDefault();move(1);}
+  if(e.key==='ArrowDown'){e.preventDefault();drop();}
+  if(e.key==='ArrowUp'){e.preventDefault();rotate();}
+  if(e.key===' '){e.preventDefault();hardDrop();}
+});
+
+draw();
+</script>
+</body>
+</html>

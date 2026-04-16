@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Breakout - FreePlay Games</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+    .top-bar{width:100%;background:#13131f;border-bottom:2px solid #7c3aed;padding:12px 20px;display:flex;align-items:center;gap:16px;}
+    .back-btn{background:rgba(124,58,237,0.2);border:1px solid #7c3aed;color:#a78bfa;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;}
+    .game-title{font-size:20px;font-weight:800;}
+    .game-area{display:flex;flex-direction:column;align-items:center;padding:24px 16px;gap:14px;}
+    .score-bar{display:flex;gap:24px;background:#1a1a2e;border:1px solid #2d2d4e;border-radius:12px;padding:12px 24px;}
+    .score-item{text-align:center;}
+    .score-label{font-size:11px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;}
+    .score-val{font-size:24px;font-weight:900;color:#f97316;}
+    .score-val.lives{color:#ef4444;}
+    .canvas-wrap{position:relative;}
+    canvas{border-radius:10px;border:2px solid #2d2d4e;display:block;cursor:none;}
+    .overlay{position:absolute;inset:0;background:rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:8px;}
+    .overlay h2{font-size:28px;font-weight:900;}
+    .play-btn{background:linear-gradient(135deg,#f97316,#ef4444);border:none;color:white;padding:12px 32px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;}
+    .hint{font-size:12px;color:#64748b;text-align:center;}
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a class="back-btn" href="../index.html">&#8592; Back</a>
+  <span class="game-title">&#128237; Breakout</span>
+</div>
+<div class="game-area">
+  <div class="score-bar">
+    <div class="score-item"><div class="score-label">Score</div><div class="score-val" id="score">0</div></div>
+    <div class="score-item"><div class="score-label">Lives</div><div class="score-val lives" id="lives">3</div></div>
+    <div class="score-item"><div class="score-label">Level</div><div class="score-val" id="level">1</div></div>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="c" width="480" height="480"></canvas>
+    <div class="overlay" id="overlay">
+      <h2>&#128237; Breakout</h2>
+      <p style="color:#94a3b8">Move mouse or use &#8592;&#8594; keys to control paddle</p>
+      <button class="play-btn" onclick="startGame()">PLAY</button>
+    </div>
+  </div>
+  <div class="hint">Mouse or Arrow Keys to move paddle &bull; Break all bricks!</div>
+</div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height;
+let px,pw=90,ph=12,ball,bricks,score,lives,level,running=false,loop;
+const COLS=10,ROWS=5;
+
+const BRICK_COLORS=['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#8b5cf6'];
+
+function startGame(){
+  document.getElementById('overlay').style.display='none';
+  px=W/2-pw/2; score=0; lives=3; level=1;
+  initBricks(); resetBall(); running=true;
+  clearInterval(loop); loop=setInterval(tick,16);
+  updateUI();
+}
+
+function initBricks(){
+  bricks=[];
+  for(let r=0;r<ROWS;r++)
+    for(let c=0;c<COLS;c++)
+      bricks.push({x:8+c*46,y:40+r*28,w:42,h:20,color:BRICK_COLORS[r%BRICK_COLORS.length],alive:true,pts:(ROWS-r)*10*level});
+}
+
+function resetBall(){
+  ball={x:px+pw/2,y:H-60,dx:(Math.random()>0.5?1:-1)*4,dy:-4,r:8,speed:4};
+}
+
+function tick(){
+  if(!running) return;
+  ball.x+=ball.dx; ball.y+=ball.dy;
+  // walls
+  if(ball.x-ball.r<0){ball.x=ball.r;ball.dx*=-1;}
+  if(ball.x+ball.r>W){ball.x=W-ball.r;ball.dx*=-1;}
+  if(ball.y-ball.r<0){ball.y=ball.r;ball.dy*=-1;}
+  // paddle
+  if(ball.y+ball.r>=H-ph-8&&ball.y+ball.r<=H-8&&ball.x>=px&&ball.x<=px+pw){
+    ball.dy=-Math.abs(ball.dy);
+    ball.dx=((ball.x-(px+pw/2))/(pw/2))*5;
+  }
+  // out
+  if(ball.y>H+20){
+    lives--; updateUI();
+    if(lives<=0){gameOver();return;}
+    resetBall();
+  }
+  // bricks
+  bricks.forEach(b=>{
+    if(!b.alive) return;
+    if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
+      b.alive=false; score+=b.pts; updateUI();
+      const overlapL=ball.x+ball.r-b.x, overlapR=b.x+b.w-ball.x+ball.r;
+      const overlapT=ball.y+ball.r-b.y, overlapB=b.y+b.h-(ball.y-ball.r);
+      if(Math.min(overlapL,overlapR)<Math.min(overlapT,overlapB)) ball.dx*=-1; else ball.dy*=-1;
+    }
+  });
+  // level clear
+  if(bricks.every(b=>!b.alive)){
+    level++; updateUI(); initBricks(); resetBall();
+    ball.speed+=0.5; ball.dx*=1.1; ball.dy*=1.1;
+  }
+  draw();
+}
+
+function gameOver(){
+  clearInterval(loop); running=false;
+  const ov=document.getElementById('overlay');
+  ov.innerHTML=`<h2 style="color:#ef4444">Game Over!</h2><p style="color:#94a3b8">Score: <strong style="color:#f59e0b">${score}</strong></p><button class="play-btn" onclick="startGame()">PLAY AGAIN</button>`;
+  ov.style.display='flex';
+}
+
+function updateUI(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('lives').textContent=lives;
+  document.getElementById('level').textContent=level;
+}
+
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect();
+  px=Math.min(W-pw,Math.max(0,e.clientX-r.left-pw/2));
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft') px=Math.max(0,px-18);
+  if(e.key==='ArrowRight') px=Math.min(W-pw,px+18);
+});
+
+function draw(){
+  ctx.fillStyle='#080810'; ctx.fillRect(0,0,W,H);
+  // bricks
+  bricks.forEach(b=>{
+    if(!b.alive) return;
+    ctx.fillStyle=b.color;
+    ctx.shadowColor=b.color; ctx.shadowBlur=6;
+    ctx.beginPath(); ctx.roundRect(b.x,b.y,b.w,b.h,4); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.25)';
+    ctx.fillRect(b.x+2,b.y+2,b.w-4,5);
+    ctx.shadowBlur=0;
+  });
+  // paddle
+  const grad=ctx.createLinearGradient(px,H-ph-8,px+pw,H-8);
+  grad.addColorStop(0,'#7c3aed'); grad.addColorStop(1,'#06b6d4');
+  ctx.fillStyle=grad;
+  ctx.shadowColor='#7c3aed'; ctx.shadowBlur=15;
+  ctx.beginPath(); ctx.roundRect(px,H-ph-8,pw,ph,6); ctx.fill();
+  ctx.shadowBlur=0;
+  // ball
+  ctx.fillStyle='white';
+  ctx.shadowColor='#ffffff'; ctx.shadowBlur=15;
+  ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+}
+
+ctx.fillStyle='#080810'; ctx.fillRect(0,0,W,H);
+</script>
+</body>
+</html>

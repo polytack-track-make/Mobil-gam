@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memory Match - FreePlay Games</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+    .top-bar{width:100%;background:#13131f;border-bottom:2px solid #7c3aed;padding:12px 20px;display:flex;align-items:center;gap:16px;}
+    .back-btn{background:rgba(124,58,237,0.2);border:1px solid #7c3aed;color:#a78bfa;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;}
+    .game-title{font-size:20px;font-weight:800;}
+    .game-area{display:flex;flex-direction:column;align-items:center;padding:24px 16px;gap:16px;}
+    .diff-row{display:flex;gap:10px;}
+    .diff-btn{background:#1a1a2e;border:1px solid #2d2d4e;color:#94a3b8;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.15s;}
+    .diff-btn.active,.diff-btn:hover{background:#8b5cf6;border-color:#8b5cf6;color:white;}
+    .score-bar{display:flex;gap:20px;background:#1a1a2e;border:1px solid #2d2d4e;border-radius:12px;padding:10px 20px;}
+    .score-item{text-align:center;}
+    .score-label{font-size:11px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;}
+    .score-val{font-size:22px;font-weight:900;color:#a855f7;}
+    #board{display:grid;gap:10px;padding:4px;}
+    .card{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;transition:transform 0.3s,background 0.3s;background:#1e2740;border:2px solid #2d3748;position:relative;overflow:hidden;}
+    .card:hover:not(.flipped):not(.matched){background:#2d3a5a;transform:scale(1.05);}
+    .card.flipped{background:#2d1a5e;border-color:#8b5cf6;transform:rotateY(0deg);}
+    .card.matched{background:#1a3a1a;border-color:#22c55e;cursor:default;}
+    .card.matched::after{content:'';position:absolute;inset:0;background:rgba(34,197,94,0.1);}
+    .card-back{font-size:28px;}
+    .btn{background:linear-gradient(135deg,#8b5cf6,#7c3aed);border:none;color:white;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;}
+    .btn:hover{opacity:0.85;}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;}
+    .overlay h2{font-size:32px;font-weight:900;}
+    .play-btn{background:linear-gradient(135deg,#8b5cf6,#06b6d4);border:none;color:white;padding:14px 36px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;}
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a class="back-btn" href="../index.html">&#8592; Back</a>
+  <span class="game-title">&#129504; Memory Match</span>
+</div>
+<div class="game-area">
+  <div class="diff-row">
+    <button class="diff-btn active" onclick="setDiff(4,this)">4x4</button>
+    <button class="diff-btn" onclick="setDiff(6,this)">6x6</button>
+  </div>
+  <div class="score-bar">
+    <div class="score-item"><div class="score-label">Moves</div><div class="score-val" id="moves">0</div></div>
+    <div class="score-item"><div class="score-label">Matches</div><div class="score-val" id="matches" style="color:#22c55e">0</div></div>
+    <div class="score-item"><div class="score-label">Time</div><div class="score-val" id="timer" style="color:#f59e0b">0s</div></div>
+  </div>
+  <div id="board"></div>
+  <button class="btn" onclick="newGame()">New Game</button>
+</div>
+<div class="overlay" id="overlay">
+  <h2>&#127881; You Win!</h2>
+  <p id="overlayStats" style="color:#94a3b8;font-size:18px;"></p>
+  <button class="play-btn" onclick="newGame();document.getElementById('overlay').style.display='none'">PLAY AGAIN</button>
+</div>
+<script>
+const EMOJIS=['&#127822;','&#127823;','&#127824;','&#127825;','&#127826;','&#127827;','&#127828;','&#127829;','&#127838;','&#127863;','&#127867;','&#127869;','&#127968;','&#127981;','&#128000;','&#128008;','&#128011;','&#128014;'];
+let SIZE=4,cards,flipped,matched,moves,seconds,timerInt,lock=false;
+
+function setDiff(s,btn){
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); SIZE=s; newGame();
+}
+
+function newGame(){
+  clearInterval(timerInt); seconds=0; moves=0; matched=0; flipped=[];
+  document.getElementById('moves').textContent='0';
+  document.getElementById('matches').textContent='0';
+  document.getElementById('timer').textContent='0s';
+  const total=SIZE*SIZE/2;
+  const pool=EMOJIS.slice(0,total);
+  cards=[...pool,...pool].sort(()=>Math.random()-0.5);
+  renderBoard();
+  timerInt=setInterval(()=>{seconds++;document.getElementById('timer').textContent=seconds+'s';},1000);
+}
+
+function renderBoard(){
+  const boardEl=document.getElementById('board');
+  const cardSize=SIZE===4?90:62;
+  boardEl.style.gridTemplateColumns=`repeat(${SIZE},${cardSize}px)`;
+  boardEl.innerHTML='';
+  cards.forEach((emoji,i)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.style.width=cardSize+'px';
+    card.dataset.index=i;
+    card.innerHTML='<span class="card-back">&#10067;</span>';
+    card.addEventListener('click',()=>flip(i,card));
+    boardEl.appendChild(card);
+  });
+}
+
+function flip(i,card){
+  if(lock||flipped.length===2||card.classList.contains('flipped')||card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  card.innerHTML=cards[i];
+  flipped.push({i,card});
+  if(flipped.length===2){
+    moves++;
+    document.getElementById('moves').textContent=moves;
+    lock=true;
+    setTimeout(check,700);
+  }
+}
+
+function check(){
+  const [a,b]=flipped;
+  if(cards[a.i]===cards[b.i]){
+    a.card.classList.add('matched');
+    b.card.classList.add('matched');
+    matched++;
+    document.getElementById('matches').textContent=matched;
+    if(matched===SIZE*SIZE/2){
+      clearInterval(timerInt);
+      document.getElementById('overlayStats').textContent=`${moves} moves in ${seconds}s!`;
+      document.getElementById('overlay').style.display='flex';
+    }
+  } else {
+    a.card.classList.remove('flipped');
+    b.card.classList.remove('flipped');
+    a.card.innerHTML='<span class="card-back">&#10067;</span>';
+    b.card.innerHTML='<span class="card-back">&#10067;</span>';
+  }
+  flipped=[]; lock=false;
+}
+
+newGame();
+</script>
+</body>
+</html>
